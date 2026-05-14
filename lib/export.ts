@@ -1,6 +1,5 @@
 import { Platform } from 'react-native';
 import * as FileSystem from 'expo-file-system';
-import type { EncodingType } from 'expo-file-system/src/ExpoFileSystem.types';
 import * as Sharing from 'expo-sharing';
 import { InventoryItem } from './types';
 

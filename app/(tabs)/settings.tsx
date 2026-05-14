@@ -1,13 +1,54 @@
-import { View, Text, Pressable, Switch, Linking, Alert } from 'react-native';
+import { View, Text, Pressable, Switch, Alert, Platform } from 'react-native';
 import { FontAwesome } from '@expo/vector-icons';
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { useInventory } from '@/lib/useInventory';
 import { exportToCSV } from '@/lib/export';
-import { initRevenueCat, restorePurchases } from '@/lib/revenuecat';
+import { initRevenueCat, restorePurchases, PREMIUM_ENTITLEMENT } from '@/lib/revenuecat';
+import Purchases, { PurchasesPackage } from 'react-native-purchases';
 
 export default function SettingsScreen() {
   const [notifications, setNotifications] = useState(true);
-  const [darkMode, setDarkMode] = useState(true);
+  const [exporting, setExporting] = useState(false);
+  const [packages, setPackages] = useState<PurchasesPackage[]>([]);
+  const [showPaywall, setShowPaywall] = useState(false);
+  const { items } = useInventory();
+
+  const handleExport = useCallback(async () => {
+    if (items.length === 0) {
+      Alert.alert('No Data', 'Add some items before exporting.');
+      return;
+    }
+    setExporting(true);
+    try {
+      await exportToCSV(items);
+    } catch {
+      Alert.alert('Export Failed', 'Something went wrong exporting your data. Try again.');
+    } finally {
+      setExporting(false);
+    }
+  }, [items]);
+
+  const handleRestore = useCallback(async () => {
+    try {
+      const info = await restorePurchases();
+      const isPremium = info.entitlements.active[PREMIUM_ENTITLEMENT];
+      Alert.alert('Restored', isPremium ? 'Premium access restored.' : 'No purchases found to restore.');
+    } catch {
+      Alert.alert('Error', 'Unable to restore purchases right now.');
+    }
+  }, []);
+
+  const openPaywall = useCallback(async () => {
+    try {
+      await initRevenueCat();
+      const offerings = await Purchases.getOfferings();
+      const pkgs = offerings.current?.availablePackages || [];
+      setPackages(pkgs);
+      setShowPaywall(pkgs.length > 0);
+    } catch {
+      Alert.alert('Not Available', 'Premium features are coming soon.');
+    }
+  }, []);
 
   return (
     <View className="flex-1 bg-slate-950">
@@ -29,15 +70,16 @@ export default function SettingsScreen() {
           />
           <View className="h-px bg-slate-700 mx-4" />
           <SettingRow
-            icon="moon-o"
-            iconColor="#8b5cf6"
-            label="Dark Mode"
+            icon="star"
+            iconColor="#fbbf24"
+            label="Get Premium"
             right={
-              <Switch
-                value={darkMode}
-                onValueChange={setDarkMode}
-                trackColor={{ false: '#334155', true: '#22c55e' }}
-              />
+              <Pressable
+                onPress={openPaywall}
+                className="bg-shelf-500 px-3 py-1.5 rounded-lg"
+              >
+                <Text className="text-white text-xs font-bold">UPGRADE</Text>
+              </Pressable>
             }
           />
         </View>
@@ -46,16 +88,34 @@ export default function SettingsScreen() {
 
         <View className="bg-slate-850 rounded-xl border border-slate-700/50">
           <Pressable
-            onPress={() => Linking.openURL('https://shelfsnap.app/export')}
+            onPress={handleExport}
+            disabled={exporting}
             className="flex-row items-center px-4 py-4 active:opacity-70"
           >
-            <FontAwesome name="download" size={20} color="#3b82f6" />
-            <Text className="text-white text-base ml-3 flex-1">Export Data (CSV)</Text>
+            <FontAwesome
+              name={exporting ? 'spinner' : 'download'}
+              size={20}
+              color="#3b82f6"
+            />
+            <Text className="text-white text-base ml-3 flex-1">
+              {exporting ? 'Exporting...' : 'Export Data (CSV)'}
+            </Text>
             <FontAwesome name="chevron-right" size={14} color="#475569" />
           </Pressable>
           <View className="h-px bg-slate-700 mx-4" />
           <Pressable
-            onPress={() => Linking.openURL('https://shelfsnap.app/privacy')}
+            onPress={handleRestore}
+            className="flex-row items-center px-4 py-4 active:opacity-70"
+          >
+            <FontAwesome name="refresh" size={20} color="#8b5cf6" />
+            <Text className="text-white text-base ml-3 flex-1">Restore Purchases</Text>
+            <FontAwesome name="chevron-right" size={14} color="#475569" />
+          </Pressable>
+          <View className="h-px bg-slate-700 mx-4" />
+          <Pressable
+            onPress={() =>
+              Alert.alert('Privacy Policy', 'All data stays on your device. No cloud servers. No tracking. No data sharing. Ever.')
+            }
             className="flex-row items-center px-4 py-4 active:opacity-70"
           >
             <FontAwesome name="shield" size={20} color="#22c55e" />

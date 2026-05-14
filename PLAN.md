@@ -52,10 +52,14 @@ interface InventoryItem {
 - [x] useInventory hook with AsyncStorage persistence
 - [x] All navigation + dark theme
 - [x] TypeScript clean (tsc --noEmit)
-- [ ] iOS prebuild + pod install
-- [ ] Xcode archive → TestFlight
-- [ ] App Store screenshots
-- [ ] RevenueCat products configured
+- [x] iOS prebuild + pod install
+- [x] Custom app icon (generated 1024x1024 + splash)
+- [x] RevenueCat SDK wired + premium gates
+- [x] CSV export with expo-sharing
+- [x] Simulator build: clean compile (Release)
+- [ ] Archive: requires Apple Developer Team signing
+- [ ] RevenueCat products configured in dashboard
+- [ ] App Store submission
 
 ## Monetization
 - Free: 50 items, 3 categories

@@ -8,6 +8,7 @@ import { useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { StatusBar } from 'expo-status-bar';
 import { View } from 'react-native';
+import { initRevenueCat } from '@/lib/revenuecat';
 import '@/global.css';
 
 export { ErrorBoundary } from 'expo-router';
@@ -24,6 +25,7 @@ export default function RootLayout() {
   });
 
   useEffect(() => {
+    initRevenueCat().catch(() => {});
     if (loaded || error) {
       SplashScreen.hideAsync();
     }
