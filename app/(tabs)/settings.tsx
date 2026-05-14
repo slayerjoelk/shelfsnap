@@ -1,6 +1,9 @@
-import { View, Text, Pressable, Switch, Linking } from 'react-native';
+import { View, Text, Pressable, Switch, Linking, Alert } from 'react-native';
 import { FontAwesome } from '@expo/vector-icons';
 import { useState } from 'react';
+import { useInventory } from '@/lib/useInventory';
+import { exportToCSV } from '@/lib/export';
+import { initRevenueCat, restorePurchases } from '@/lib/revenuecat';
 
 export default function SettingsScreen() {
   const [notifications, setNotifications] = useState(true);
